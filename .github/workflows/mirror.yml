@@ -1,0 +1,32 @@
+name: Mirror and deploy
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+env:
+  VERCEL_ORG_ID: team_7VjJcJYwuxTBOhbCJtGNmV3z
+  VERCEL_PROJECT_ID: prj_IqSRu1UnGJPXxc4I0uBChq7nhaiW
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clone source
+        run: git clone --depth 1 https://x-access-token:${{ secrets.ZAYGAL_PAT }}@github.com/Zaygal/Zay-Studio.git site
+      - name: Mirror to Zaygalx/Zay-Studio
+        working-directory: site
+        run: |
+          git remote add mirror https://x-access-token:${{ secrets.ZAYGALX_PAT }}@github.com/Zaygalx/Zay-Studio.git
+          git push --force mirror HEAD:main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Deploy to Vercel
+        working-directory: site
+        run: |
+          npm install --global vercel@latest
+          vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+          vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+          vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
